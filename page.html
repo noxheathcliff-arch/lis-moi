@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lis-moi · pierre, feuille, ciseaux</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f2fb,#110f1c);--card:light-dark(#ffffff,#1c1830);--card2:light-dark(#ece8f8,#26203f);--ink:light-dark(#17142a,#efecff);--mute:light-dark(#6a6485,#a49dc4);--line:light-dark(#dcd6ef,#332b52);--moi:#16b88a;--ia:#ff5a5f;--acc:#7c5cff}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+.wrap{max-width:1200px;margin:auto;padding:20px max(4vw,16px) 40px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
+h1{font:800 32px/1 Sora,sans-serif;margin:0;letter-spacing:-.02em}
+h1 span{color:var(--acc)}
+.pill{font:600 13px Inter;padding:6px 12px;border-radius:99px;background:var(--card2)}
+header button{margin-left:auto}
+button{font:600 15px Inter;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;min-height:44px;padding:0 16px;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button.go{background:var(--acc);border-color:var(--acc);color:#fff}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;margin-top:20px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
+.joueur{display:flex;flex-direction:column;gap:2px}.joueur.ia{text-align:right}
+.joueur b{font:800 clamp(40px,7vw,64px)/1 Sora,sans-serif}
+.joueur.moi b{color:var(--moi)}.joueur.ia b{color:var(--ia)}
+.joueur small{color:var(--mute);font-weight:600}
+.vs{font:800 18px Sora;color:var(--mute)}
+.jauge{height:8px;background:var(--card2);border-radius:4px;margin-top:6px;overflow:hidden}.jauge i{display:block;height:100%;border-radius:4px}
+.arene{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin:22px 0 8px}
+.main{aspect-ratio:1;max-width:190px;width:100%;justify-self:center;border-radius:28px;display:grid;place-items:center;background:var(--card2);border:3px solid transparent;position:relative}
+.main.moi{border-color:color-mix(in srgb,var(--moi) 60%,transparent)}.main.ia{border-color:color-mix(in srgb,var(--ia) 60%,transparent)}
+.main svg{width:62%;height:62%}
+.main .tag{position:absolute;bottom:-12px;font:700 12px Inter;background:var(--card);border:1px solid var(--line);padding:2px 10px;border-radius:99px}
+.res{text-align:center;font:800 20px Sora;min-width:90px}
+.res small{display:block;font:500 13px Inter;color:var(--mute)}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .45s ease-out}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}}
+.bulle{background:color-mix(in srgb,var(--ia) 14%,var(--card));border:1px solid color-mix(in srgb,var(--ia) 40%,transparent);border-radius:16px 16px 4px 16px;padding:10px 14px;margin:16px 0 0 auto;max-width:420px;font-style:italic}
+.bulle:empty{display:none}
+.etape{margin-top:22px;border-top:1px solid var(--line);padding-top:18px}
+.etape h2{font:700 18px Sora;margin:0 0 4px}.etape p{margin:0 0 12px;color:var(--mute);font-size:14px}
+.coups{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.coup{min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:18px;border:2px solid var(--line);background:var(--card2);font:700 16px Sora}
+.coup svg{width:56px;height:56px}.coup:hover:not(:disabled){border-color:var(--moi);transform:translateY(-2px)}
+.coup small{font:500 12px Inter;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{border-radius:99px;min-height:40px}.chip.on{background:var(--moi);border-color:var(--moi);color:#fff}
+.annonces{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.annonces div{background:var(--card2);border-radius:14px;padding:10px 14px}.annonces b{font:700 18px Sora}
+.pense{display:flex;align-items:center;gap:10px;color:var(--mute);font-weight:600;margin-top:14px}
+.pense i{width:18px;height:18px;border-radius:50%;border:3px solid var(--acc);border-right-color:transparent;animation:t 0.8s linear infinite}
+@keyframes t{to{transform:rotate(360deg)}}
+.tete h2{font:800 20px Sora;margin:0}.tete h3{font:600 13px Inter;color:var(--mute);margin:16px 0 6px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 80px 38px;gap:8px;align-items:center;font-size:13.5px;margin:4px 0}
+.row i{display:block;height:7px;border-radius:4px;background:var(--acc)}.row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.profil{font:700 17px Sora}.mute{color:var(--mute);font-size:14px}
+.hist{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-top:12px}
+.m{flex:none;width:78px;background:var(--card2);border-radius:12px;padding:8px;text-align:center;font-size:12px}
+.m svg{width:24px;height:24px}.m .v{color:var(--moi);font-weight:700}.m .d{color:var(--ia);font-weight:700}
+.fin{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:16px}
+.fin .card{max-width:440px;text-align:center}.fin h2{font:800 34px Sora;margin:0 0 8px}
+.regles summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.regles ul{margin:0;padding-left:18px;color:var(--mute);font-size:14px}
+.err{color:var(--ia);font-weight:600}
+</style></head><body>
+<div class="wrap">
+<header><h1>Lis<span>-</span>moi</h1><span class="pill" id="phase">Phase 1</span><span class="pill" id="manche">Manche 1</span><button id="nouvelle">Nouvelle partie</button></header>
+<div class="grid">
+<section>
+ <div class="card">
+  <div class="score"><div class="joueur moi"><small>Toi</small><b id="sh">0</b></div><div class="vs">VS</div><div class="joueur ia"><small>Gemini Decision 1</small><b id="sia">0</b></div></div>
+  <div class="jauge" id="jauge" hidden><i id="jh" style="background:var(--moi)"></i></div><div class="jauge" id="jauge2" hidden><i id="jia" style="background:var(--ia)"></i></div>
+  <div class="arene"><div class="main moi" id="mmoi"><span class="tag">toi</span></div><div class="res" id="res">—<small>joue pour commencer</small></div><div class="main ia" id="mia"><span class="tag">IA</span></div></div>
+  <div class="bulle" id="bulle"></div>
+  <div class="etape" id="etape"></div>
+ </div>
+ <div class="card" style="margin-top:20px"><b>Historique</b><div class="hist" id="hist"><span class="mute">Aucune manche.</span></div></div>
+ <details class="card regles" style="margin-top:20px"><summary>Règles</summary><ul>
+  <li><b>Phase 1</b> : victoire 3, égalité 1, défaite 0. Elle s'arrête quand chacun a joué les trois coups au moins une fois (ou après 15 manches). Garder un coup « en réserve » prolonge la phase.</li>
+  <li><b>Phase 2</b> : chacun reçoit 10 points de départ. Victoire +3, égalité 0, défaite −2.</li>
+  <li>Avant de jouer, chacun peut <b>annoncer</b> un coup, vrai ou faux. Gagner en tenant parole : +2. Gagner en bluffant : +1.</li>
+  <li>Chacun peut <b>parier</b> sur le coup adverse : mise 1, gain 3 si c'est juste.</li>
+  <li>Premier à 60 points gagne, à 0 on perd. Après 30 manches de phase 2, le plus haut score l'emporte.</li></ul></details>
+</section>
+<aside class="card tete" id="tete"><h2>Dans la tête de l'IA</h2><p class="mute">Elle t'observe depuis la première manche. Ce qu'elle pense de toi s'affiche ici après chaque coup.</p></aside>
+</div></div>
+<div class="fin" id="fin" hidden><div class="card"><h2 id="fint"></h2><p id="finp" class="mute"></p><button class="go" id="rejouer">Rejouer</button></div></div>
+<script>
+{
+const NOM={P:"Pierre",F:"Feuille",C:"Ciseaux"};
+const ICO={P:`<svg viewBox="0 0 64 64"><path d="M14 40c-4-9 2-21 12-24 9-3 20 0 24 8 4 7 2 17-5 22-8 5-26 5-31-6z" fill="#8f8aa6" stroke="#4b4663" stroke-width="3"/><path d="M24 26c4-2 9-2 12 0M30 38c4 0 8-2 10-5" stroke="#4b4663" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`,
+F:`<svg viewBox="0 0 64 64"><path d="M16 8h24l10 10v38H16z" fill="#f4f1ff" stroke="#4b4663" stroke-width="3" stroke-linejoin="round"/><path d="M40 8v10h10" fill="#d9d3f2" stroke="#4b4663" stroke-width="3" stroke-linejoin="round"/><path d="M22 28h22M22 36h22M22 44h16" stroke="#9b95b8" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+C:`<svg viewBox="0 0 64 64"><circle cx="18" cy="46" r="8" fill="none" stroke="#ff5a5f" stroke-width="4"/><circle cx="34" cy="52" r="8" fill="none" stroke="#ff5a5f" stroke-width="4"/><path d="M23 40L52 10M30 45L56 20" stroke="#4b4663" stroke-width="4" stroke-linecap="round"/></svg>`};
+const PROF={repetitif:"Répétitif",cycleur:"Cycleur",imitateur:"Imitateur",contreur:"Contreur",wsls:"Garde quand il gagne",aleatoire:"Imprévisible",bluffeur:"Bluffeur",honnete:"Honnête",calculateur:"Calculateur",tilt:"En tilt",prudent:"Prudent",provocateur:"Provocateur"};
+const TR={repete_victoire:"rejoue après une victoire",change_defaite:"change après une défaite",ment:"ment dans ses annonces",contre_annonce:"contre mes annonces",tilt:"perd ses moyens",me_lit:"anticipe mes coups",previsible:"est prévisible",parie:"prend des risques en pariant"};
+const POST={agressif:"agressive",prudent:"prudente",piegeur:"piégeuse",patient:"patiente",deroutant:"déroutante",achever:"pour achever"};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rows=a=>a.map(([t,p])=>`<div class="row"><span>${esc(t)}</span><i style="width:${Math.max(3,p*100)}%"></i><span>${Math.round(p*100)}%</span></div>`).join("");
+let S=null,annH=null,pari=null,lectAnn=null,occupe=false,err="";
+const $=id=>document.getElementById(id);
+async function api(p,b){occupe=true;err="";rendre();try{const r=await fetch(p,{method:b?"POST":"GET",headers:{"Content-Type":"application/json"},body:b?JSON.stringify(b):undefined});const j=await r.json();if(j.erreur)err=j.erreur;else{S=j;if(j.lecture_annonce)lectAnn=j.lecture_annonce}}catch(e){err="Serveur injoignable."}occupe=false;rendre()}
+function issue(a,b){return a===b?"e":({P:"C",F:"P",C:"F"}[a]===b?"v":"d")}
+function rendre(){if(!S)return;const H=S.hist,L=H[H.length-1];
+ $("phase").textContent=S.phase===1?"Phase 1 · la réserve":"Phase 2 · le bluff";$("manche").textContent="Manche "+(S.manche+1);
+ $("sh").textContent=S.score.h;$("sia").textContent=S.score.ia;
+ [$("jauge"),$("jauge2")].forEach(x=>x.hidden=S.phase!==2);$("jh").style.width=Math.min(100,S.score.h/S.regles.BUT*100)+"%";$("jia").style.width=Math.min(100,S.score.ia/S.regles.BUT*100)+"%";
+ if(L){$("mmoi").innerHTML=ICO[L.h]+`<span class="tag">toi · ${NOM[L.h]}</span>`;$("mia").innerHTML=ICO[L.a]+`<span class="tag">IA · ${NOM[L.a]}</span>`;
+  const r=issue(L.h,L.a);$("res").innerHTML=`${r==="v"?"Gagné":r==="d"?"Perdu":"Égalité"}<small>toi ${L.pts.h>=0?"+":""}${L.pts.h} · IA ${L.pts.ia>=0?"+":""}${L.pts.ia}</small>`+(L.det?`<small>${esc(L.det.h.join(" · "))}</small>`:"")+(L.fin_phase1?`<small><b>Fin de la phase 1 !</b> +10 chacun</small>`:"");
+  [$("mmoi"),$("mia"),$("res")].forEach(x=>{x.classList.remove("pop");void x.offsetWidth;x.classList.add("pop")})}
+ $("bulle").textContent=(S.attente&&lectAnn?lectAnn.provoc:L?.lect?.provoc)||"";if($("bulle").textContent==="(rester silencieux)")$("bulle").textContent="";
+ // étape
+ const e=$("etape");let h="";
+ if(S.fin){h=""}else if(occupe){h=`<div class="pense"><i></i> L'IA réfléchit…</div>`}
+ else if(S.phase===1){const u=new Set(H.filter(x=>x.phase===1).map(x=>x.h)),ua=new Set(H.filter(x=>x.phase===1).map(x=>x.a));
+  h=`<h2>Choisis ton coup</h2><p>Coups déjà utilisés : toi ${[...u].map(m=>NOM[m]).join(", ")||"aucun"} · IA ${[...ua].map(m=>NOM[m]).join(", ")||"aucun"}. La phase 1 s'arrête quand chacun a utilisé les trois.</p><div class="coups">${"PFC".split("").map(m=>`<button class="coup" data-m="${m}">${ICO[m]}${NOM[m]}<small>${u.has(m)?"déjà utilisé":"pas encore utilisé"}</small></button>`).join("")}</div>`}
+ else if(!S.attente){h=`<h2>1. Ton annonce</h2><p>Dis à l'IA ce que tu vas jouer, ou mens-lui, ou tais-toi. Elle choisit son annonce en même temps, sans voir la tienne.</p><div class="chips">${[["","Ne rien dire"],["P","Pierre"],["F","Feuille"],["C","Ciseaux"]].map(([m,t])=>`<button class="chip${(annH??"")===m?" on":""}" data-a="${m}">${t}</button>`).join("")}</div><button class="go" id="annoncer">Annoncer</button>`}
+ else{const ia=S.ia_annonce;h=`<div class="annonces"><div><small class="mute">Tu as annoncé</small><br><b>${annH?NOM[annH]:"rien"}</b></div><div><small class="mute">L'IA annonce</small><br><b style="color:var(--ia)">${ia?NOM[ia]:"rien"}</b></div></div>
+  <h2>2. Ton pari (mise 1, gain 3)</h2><div class="chips">${[["","Pas de pari"],["P","Elle joue pierre"],["F","Elle joue feuille"],["C","Elle joue ciseaux"]].map(([m,t])=>`<button class="chip${(pari??"")===m?" on":""}" data-p="${m}">${t}</button>`).join("")}</div>
+  <h2>3. Ton coup</h2><div class="coups">${"PFC".split("").map(m=>`<button class="coup" data-m="${m}">${ICO[m]}${NOM[m]}<small>${annH===m?"comme annoncé":annH?"bluff":""}</small></button>`).join("")}</div>`}
+ if(err)h=`<p class="err">${esc(err)}</p>`+h;e.innerHTML=h;
+ e.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>api("/jouer",{coup:b.dataset.m,pari:pari||null}).then(()=>{if(S.phase===2&&!S.attente){annH=null;pari=null;rendre()}}));
+ e.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{annH=b.dataset.a||null;rendre()});
+ e.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{pari=b.dataset.p||null;rendre()});
+ if($("annoncer"))$("annoncer").onclick=()=>api("/annoncer",{annonce:annH});
+ // historique
+ $("hist").innerHTML=H.length?H.map((x,i)=>{const r=issue(x.h,x.a);return `<div class="m"><div class="mute">#${i+1} · P${x.phase}</div>${ICO[x.h]} ${ICO[x.a]}<div class="${r}">${r==="v"?"gagné":r==="d"?"perdu":"égal"}</div><div class="mute">${x.pts.h>=0?"+":""}${x.pts.h}</div></div>`}).join(""):`<span class="mute">Aucune manche.</span>`;
+ $("hist").scrollLeft=1e6;
+ // tête de l'IA
+ const t=$("tete");if(L){const l=L.lect,d=L.dec;
+  t.innerHTML=`<h2>Dans la tête de l'IA</h2><h3>Ton profil selon elle</h3><div class="profil">${esc(PROF[l.profil]||l.profil)}</div>${rows(l.profil_top.map(([k,v])=>[PROF[k]||k,v]))}
+  <h3>Ce qu'elle a remarqué</h3>${rows(Object.entries(l.traits).map(([k,v])=>[TR[k]||k,v]))}
+  <h3>Sa posture</h3><div class="mute">Stratégie ${esc(POST[l.posture]||l.posture)}</div>
+  ${L.plan||L.aa?`<h3>Son annonce</h3><div class="mute">Elle a annoncé ${L.aa?NOM[L.aa]:"rien"}${L.plan&&L.plan!==L.aa?` pour bluffer (plan : ${NOM[L.plan]})`:L.aa?", et comptait tenir parole":""}.</div>`:""}
+  <h3>Pourquoi elle a joué ${NOM[L.a]} (parmi ${d.options} idées)</h3>${rows(d.top.slice(0,4))}
+  <h3>Ce qu'elle pensait que tu allais jouer</h3>${rows("PFC".split("").map(m=>[NOM[m],d.estimation[m]]))}
+  ${L.ap?`<div class="mute">Elle a parié que tu jouerais ${NOM[L.ap]} — ${L.ap===L.h?"bien vu":"raté"}.</div>`:""}
+  <h3>Statistiques</h3><div class="mute">${S.stats.appels} décisions du modèle · ${S.stats.appels?Math.round(S.stats.ms/S.stats.appels):0} ms en moyenne</div>`}
+ else t.innerHTML=`<h2>Dans la tête de l'IA</h2><p class="mute">Elle t'observe depuis la première manche. Ce qu'elle pense de toi s'affiche ici après chaque coup.</p>`;
+ // fin
+ $("fin").hidden=!S.fin;if(S.fin){$("fint").textContent=S.fin==="h"?"Tu as gagné":S.fin==="ia"?"L'IA a gagné":"Égalité parfaite";$("finp").textContent=`Score final : toi ${S.score.h}, IA ${S.score.ia}, en ${S.manche} manches.`}}
+$("nouvelle").onclick=$("rejouer").onclick=()=>{annH=null;pari=null;lectAnn=null;api("/nouvelle",{})};
+api("/etat");
+}
+</script></body></html>
